@@ -6,16 +6,24 @@ section_info = {}  ## "section" = [[credits],[quota],[hours],[prerequisites]]
 with open(sys.argv[1]) as f:  ## sys.argv[1] = catalog.txt
     for line in f:
         line = line.rstrip()
-        line = line.rstrip("\n")
         section,credits,quota,hours,prerequisites = line.split(";")
-        section_info[section] = [credits,quota,[hours],[prerequisites]]
+        hours_list = []
+        for h in hours.split(","):
+            hours_list.append(h.strip())
+        pre_list = []
+        for p in prerequisites.split(","):
+            pre_list.append(p.strip())        
+        section_info[section] = [int(credits),int(quota),hours_list,pre_list]
 student_info = {}      ## "student_id" = [[completed_courses], [max_credits]]  
 with open(sys.argv[2]) as f:
     for line in f:
         line = line.rstrip()
-        line = line.rstrip("\n")
         student_id,completed_courses, max_credits = line.split(";")
-        student_info[student_id] = [[completed_courses], max_credits]
+        completed_list = []
+        for c in completed_courses.split(","):
+            completed_list.append(c.strip())
+            
+        student_info[student_id] = [completed_list, int(max_credits)]
     
 
 
@@ -34,25 +42,25 @@ for student_id in student_info:
 
 def add(student_id,section):
     course, number = section.split(".")
-    saatler = section_info[section][2].split(",")
+    saatler = section_info[section][2]
     if student_id not in student_info:
         return "REJECT UNKNOWN_STUDENT"
-    elif section not in section_info:
-        return "REJECT UNKNOWN_SECTİON"
-    elif section in enrolled[student_id]:
+    if section not in section_info:
+        return "REJECT UNKNOWN_SECTION"
+    if section in enrolled[student_id]:
         return "REJECT ALREADY_ENROLLED"
-    elif section not in enrolled[student_id]:
+    if section not in enrolled[student_id]:
         for i in enrolled.keys():
             course1, number1 = enrolled[i].split(".")
             if course == course1:
                 return "REJECT SAME_COURSE"
-    elif course in student_info[student_id][0]:
+    if course in student_info[student_id][0]:
         return "REJECT COMPLETED"
-    elif section not in enrolled[student_id]:
+    if section not in enrolled[student_id]:
         for x in section_info[section][-1]:
             if x not in student_info[student_id][0]:
                 return "REJECT PREREQ"
-    elif section not in enrolled[student_id]:
+    if section not in enrolled[student_id]:
         for ders in schedule[student_id]:
             hours = ders[:-1]
             for hour in hours:
@@ -80,7 +88,7 @@ def add(student_id,section):
                     if day1 == day2:
                         if s1 < e2 and s2 < e1:
                             return "REJECT CONFLICT"
-    elif section not in enrolled[student_id]:
+    if section not in enrolled[student_id]:
         credit = int(section_info[section][0])
         totalcredit = 0
         for j in enrolled[student_id]:
@@ -88,22 +96,16 @@ def add(student_id,section):
             totalcredit += k
         if totalcredit + credit > student_info[student_id][-1]:
             return "REJECT CREDIT_LIMIT"
-    elif section not in enrolled[student_id]:
-        if len(roster[section]) == section_info[section][1]:
+    if section not in enrolled[student_id]:
+        if len(roster[section]) == int(section_info[section][1]):
             return "REJECT FULL"        
     else:
         roster[section].append(student_id)
         enrolled[student_id].append(section)
         saatler = section_info[section][2].split(",")
         for saat in saatler:
-            schedule[student_id].append(saat)
-        schedule[student_id].append(section)
-        return "OK"
-        
-             
-
-        
-        
+            schedule[student_id].append([saat, section])
+        return "OK"        
     
     #1-2-3 ü yaptım ama doğru mu emin değilim sen kalanını yapınca kontrol ederiz
     ##ADD fonksiyonu bitti fakat kontrol lazım son maddeler biraz karmaşıktı ama çalışıyor gibi,
