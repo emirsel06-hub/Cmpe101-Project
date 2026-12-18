@@ -122,10 +122,14 @@ def drop(student_id,section):
     else:
         roster[section].remove(student_id)
         enrolled[student_id].remove(section)
+        for lesson in schedule[student_id].copy():
+            if lesson[1] == section:
+                schedule[student_id].remove(lesson)
+            
         return "OK"
     
     #bu kod tamam diye düşünüyom drop kısmını yazdım ama bi bakarsın yine
-    ## DROP a scheduledan çıkarma işini eklememiz lazım hallolur bu
+    ## DROP a scheduledan çıkarma işini eklememiz lazım hallolur bu -yaptim
 
 
     
