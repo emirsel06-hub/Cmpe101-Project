@@ -42,16 +42,16 @@ for student_id in student_info:
 
 def add(student_id,section):
     course, number = section.split(".")
-    saatler = section_info[section][2]
     if student_id not in student_info:
         return "REJECT UNKNOWN_STUDENT"
     if section not in section_info:
         return "REJECT UNKNOWN_SECTION"
+    saatler = section_info[section][2]
     if section in enrolled[student_id]:
         return "REJECT ALREADY_ENROLLED"
     if section not in enrolled[student_id]:
-        for i in enrolled.keys():
-            course1, number1 = enrolled[i].split(".")
+        for i in enrolled[student_id]:
+            course1, number1 = i.split(".")
             if course == course1:
                 return "REJECT SAME_COURSE"
     if course in student_info[student_id][0]:
@@ -75,7 +75,7 @@ def add(student_id,section):
                 d = int(d)
                 e1 = 60*c + d
                 for i in saatler:
-                    day2, number2 = hour.split(" ")
+                    day2, number2 = i.split(" ")
                     s2, e2 = number2.split("-")
                     x, y = s2.split(":")
                     x = int(x)
@@ -99,13 +99,13 @@ def add(student_id,section):
     if section not in enrolled[student_id]:
         if len(roster[section]) == int(section_info[section][1]):
             return "REJECT FULL"        
-    else:
-        roster[section].append(student_id)
-        enrolled[student_id].append(section)
-        saatler = section_info[section][2].split(",")
-        for saat in saatler:
-            schedule[student_id].append([saat, section])
-        return "OK"        
+    
+    roster[section].append(student_id)
+    enrolled[student_id].append(section)
+    saatler = section_info[section][2]
+    for saat in saatler:
+        schedule[student_id].append([saat, section])
+    return "OK"        
     
     #1-2-3 ü yaptım ama doğru mu emin değilim sen kalanını yapınca kontrol ederiz
     ##ADD fonksiyonu bitti fakat kontrol lazım son maddeler biraz karmaşıktı ama çalışıyor gibi,
