@@ -113,10 +113,10 @@ def add(student_id,section):
 
 
 def drop(student_id,section):
-    if student_id not in studen_info:
+    if student_id not in student_info:
         return "REJECT UNKNOWN_STUDENT"
     if section not in section_info:
-        return "REJECT UNKNOWN_SECTİON"
+        return "REJECT UNKNOWN_SECTION"
     if section not in enrolled[student_id]:
         return "REJECT NOT_ENROLLED"
     else:
@@ -127,6 +127,47 @@ def drop(student_id,section):
                 schedule[student_id].remove(lesson)
             
         return "OK"
+
+dayorder={"Mon":0,"Tue":1,"Wed":2,"Thu":3,"Fri":4}
+def daykey(lesson):
+    day,times=lesson[0].split(" ")
+    return (dayorder[day],times)
+
+
+def student_schedule(student_id):
+    if student_id not in student_info:
+        return "REJECT UNKNOWN_STUDENT"
+    totalcredit=0
+    for section in enrolled[student_id]:
+        totalcredit=totalcredit+section_info[section][0]
+    yazi=[f"{len(enrolled[student_id])} sections, {totalcredit} credits"]
+    for lesson in sorted(schedule[student_id],key=daykey):
+        yazi.append("  " + lesson[0] + " " + lesson[1])
+    return "\n".join(yazi)
+
+def lesson_roster(section):
+    if section not in section_info:
+        return "REJECT UNKNOWN_SECTION"
+    yazi=[f"{len(roster[section])}/{section_info[section][1]} enrolled"]
+    for student_id in roster[section]:
+        yazi.append("  " + student_id)
+    return "\n".join(yazi)
+
+with open(sys.argv[3]) as f:
+    for satir in f:
+        girdi=satir.split()
+        istek=girdi[0]
+        if istek=="ADD":
+            print(add(girdi[1],girdi[2]))
+        elif istek=="DROP":
+            print(drop(girdi[1],girdi[2]))
+        elif istek=="SCHEDULE":
+            print(student_schedule(girdi[1]))
+        elif istek=="ROSTER":
+            print(lesson_roster(girdi[1]))
+
+
+        
     
     #bu kod tamam diye düşünüyom drop kısmını yazdım ama bi bakarsın yine
     ## DROP a scheduledan çıkarma işini eklememiz lazım hallolur bu -yaptim
